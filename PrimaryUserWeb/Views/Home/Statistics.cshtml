@@ -1,0 +1,230 @@
+﻿@model PrimaryUserWeb.Models.StatisticsViewModel
+
+@{
+    ViewBag.Title = "Statistics";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Content/Site.css")" rel="stylesheet">
+}
+
+<div class="statistics-container">
+    @*<h1 class="statistics-header bungee-tint-regular">STATISTICS DASHBOARD</h1>*@
+    <h1 class="statistics-header" style="font-family: Arial, sans-serif;">STATISTICS DASHBOARD</h1>
+
+
+    <!-- Top Stats Cards -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="stats-icon-box">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stats-label stats-card-title">Last Update</div>
+                <div class="stats-value">@DateTime.Now.ToString("MM/dd/yyyy HH:mm")</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="stats-icon-box">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-label stats-card-title">Total Users</div>
+                <div class="stats-value">@Model.UniqueUsers</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="stats-icon-box">
+                    <i class="fas fa-desktop"></i>
+                </div>
+                <div class="stats-label stats-card-title">Total PCs</div>
+                <div class="stats-value">@Model.TotalComputers</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row of Stats
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="stats-icon-box">
+                    <i class="fas fa-user-times"></i>
+                </div>
+                <div class="stats-label stats-card-title">Inactive Users (30 days)</div>
+                <div class="stats-value">@Model.InactiveUsers</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="stats-icon-box">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stats-label stats-card-title">15-Day Login Activity</div>
+                <div class="stats-value">@Model.AverageLoginCount15Days.ToString("F1")</div>
+            </div>
+        </div>
+    </div>-->
+</div>
+
+<!-- Data Sources Status -->
+<div class="stats-card">
+    <div class="stats-icon-box">
+        <i class="fas fa-database"></i>
+    </div>
+    <div class="stats-label stats-card-title">Data Sources Status</div>
+    <div class="mt-3">
+        <span class="stats-badge">Zscaler</span>
+        <span class="stats-badge">ConfigMgr</span>
+        <span class="stats-badge">Nexthink</span>
+        <span class="stats-badge">Crowdstrike</span>
+        <span class="stats-badge">Entra</span>
+    </div>
+</div>
+
+<!-- Country Distribution -->
+<div class="stats-card">
+    <div class="stats-icon-box">
+        <i class="fas fa-globe"></i>
+    </div>
+    <div class="stats-label stats-card-title">PCs by Country</div>
+    <div class="stats-chart-container">
+        <canvas id="countryDistributionChart"></canvas>
+    </div>
+</div>
+
+<!-- Top Users -->
+<div class="stats-card">
+    <div class="stats-icon-box">
+        <i class="fas fa-chart-bar"></i>
+    </div>
+    <div class="stats-label stats-card-title">Top Users by PC Count</div>
+    <div class="stats-chart-container">
+        <canvas id="topUsersChart"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        console.log('Country Data:', @Html.Raw(ViewBag.CountryChartData));
+        console.log('User Data:', @Html.Raw(ViewBag.TopUsersChartData));
+
+        let countryChart;
+        let userChart;
+
+        function updateCharts() {
+            try {
+                const countryCtx = document.getElementById('countryDistributionChart');
+                const userCtx = document.getElementById('topUsersChart');
+
+                if (!countryCtx || !userCtx) {
+                    console.error('Canvas elements not found');
+                    return;
+                }
+
+                const countryData = @Html.Raw(ViewBag.CountryChartData);
+                const userData = @Html.Raw(ViewBag.TopUsersChartData);
+
+                if (!countryData || !userData) {
+                    console.error('Chart data is missing');
+                    return;
+                }
+
+                const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+                const textColor = isDarkMode ? '#ffffff' : '#000000';
+
+                // Destroy existing charts if they exist
+                if (countryChart) countryChart.destroy();
+                if (userChart) userChart.destroy();
+
+                // Country Chart
+                if (countryData.Labels) {
+                    const filteredIndex = countryData.Labels.findIndex(label => label === 'CL');
+                    if (filteredIndex !== -1) {
+                        countryData.Labels.splice(filteredIndex, 1);
+                        countryData.Data.splice(filteredIndex, 1);
+                    }
+                }
+
+                countryChart = new Chart(countryCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: countryData.Labels,
+                        datasets: [{
+                            data: countryData.Data,
+                            backgroundColor: countryData.BackgroundColors || [
+                                '#ed1b2d', '#ff6b6b', '#ff8787', '#ffa8a8',
+                                '#ffc9c9', '#ffd8d8', '#fff0f0'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: textColor
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const value = context.raw;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return `${context.label}: ${value} PCs (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // User Chart
+                userChart = new Chart(userCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: userData.Labels,
+                        datasets: [{
+                            label: 'Number of PCs',
+                            data: userData.Data,
+                            backgroundColor: '#ed1b2d80',
+                            borderColor: '#ed1b2d',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: textColor
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: textColor
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: textColor
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error updating charts:', error);
+            }
+        }
+
+        // Initialize charts when DOM is ready
+        document.addEventListener('DOMContentLoaded', updateCharts);
+    </script>
+}

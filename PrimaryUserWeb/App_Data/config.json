@@ -1,0 +1,55 @@
+{
+  "Databases": {
+    "FactoryData": {
+      "ConnectionString": "Data Source=localhost\\SQLEXPRESS01;Initial Catalog=FactoryData;Integrated Security=True;Encrypt=False;TrustServerCertificate=True",
+      "Tables": {
+        "Zscaler": {
+          "Query": "SELECT machineHostname, owner FROM dbo.Zscaler WHERE TRY_CONVERT(datetime, Time) >= DATEADD(day, -15, GETDATE())",
+          "MachineColumn": "machineHostname",
+          "UserColumn": "owner"
+        }
+      }
+    },
+    "FactoryReport": {
+      "ConnectionString": "Data Source=localhost\\SQLEXPRESS01;Initial Catalog=FactoryReport;Integrated Security=True;Encrypt=False;TrustServerCertificate=True",
+      "Tables": {
+        "ConfigMgr": {
+          "Query": "SELECT name, LastLogonUser, LastActiveTime FROM dbo.ConfigMgr WHERE TRY_CONVERT(datetime, Time) >= DATEADD(day, -15, GETDATE())",
+          "MachineColumn": "name",
+          "UserColumn": "LastLogonUser"
+        },
+        "Nexthink": {
+          "Query": "SELECT name, last_logged_on_user, last_seen FROM dbo.Nexthink WHERE TRY_CONVERT(datetime, Time) >= DATEADD(day, -15, GETDATE())",
+          "MachineColumn": "name",
+          "UserColumn": "last_logged_on_user",
+          "IsEmailFormat": true
+        },
+        "Crowdstrike": {
+          "Query": "SELECT hostname, last_login_user, last_seen FROM dbo.Crowdstrike WHERE TRY_CONVERT(datetime, Time) >= DATEADD(day, -15, GETDATE())",
+          "MachineColumn": "hostname",
+          "UserColumn": "last_login_user"
+        }
+      }
+    },
+    "Referential": {
+      "ConnectionString": "Data Source=localhost\\SQLEXPRESS01;Initial Catalog=Referential;Integrated Security=True;Encrypt=False;TrustServerCertificate=True",
+      "Tables": {
+        "LookUp": {
+          "TableName": "LookUp",
+          "NameColumn": "name",
+          "UserColumn": "user",
+          "ScoreColumn": "score"
+        }
+      }
+    },
+    "SynthesisReport": {
+      "ConnectionString": "Data Source=localhost\\SQLEXPRESS01;Initial Catalog=SynthesisReport;Integrated Security=True;Encrypt=False;TrustServerCertificate=True",
+      "Tables": {
+        "Entra": {
+          "Query": "SELECT onPremisesSamAccountName FROM dbo.Entra",
+          "UserColumn": "onPremisesSamAccountName"
+        }
+      }
+    }
+  }
+}

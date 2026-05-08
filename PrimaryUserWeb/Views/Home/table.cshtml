@@ -1,0 +1,225 @@
+﻿@using PrimaryUserWeb.Models
+@model IEnumerable<ComputerInfo>
+@{
+    ViewBag.Title = "PC List";
+    bool isConnected = ViewBag.ConnectionStatus ?? false;
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Content/dataTables.bootstrap5.min.css")" rel="stylesheet" type="text/css">
+    <link href="@Url.Content("~/Content/responsive.bootstrap5.min.css")" rel="stylesheet" type="text/css">
+
+    <style>
+        /* Table responsive */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Conteneur de la table */
+        .card-body {
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        /* Styles existants */
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            background-color: white;
+            padding: 8px;
+        }
+
+            .dataTables_wrapper .dataTables_length select,
+            .dataTables_wrapper .dataTables_filter input {
+                background-color: white !important;
+                border: 1px solid var(--border-color);
+            }
+
+        /* Table styles */
+        .table {
+            width: 100% !important;
+            margin-bottom: 1rem;
+            background-color: transparent;
+        }
+
+            .table thead th {
+                background-color: var(--primary-color) !important;
+                color: white !important;
+                border-bottom: none !important;
+                white-space: nowrap;
+            }
+
+        /* Mode sombre */
+        [data-theme='dark'] .dataTables_wrapper .dataTables_length,
+        [data-theme='dark'] .dataTables_wrapper .dataTables_filter {
+            background-color: var(--bg-color);
+        }
+
+            [data-theme='dark'] .dataTables_wrapper .dataTables_length select,
+            [data-theme='dark'] .dataTables_wrapper .dataTables_filter input {
+                background-color: var(--input-bg) !important;
+                color: var(--text-color);
+            }
+
+        /* Responsive adjustments */
+        @@media screen and (max-width: 767px) {
+            .dataTables_wrapper .dataTables_length,
+            .dataTables_wrapper .dataTables_filter {
+                text-align: left;
+                float: none;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="connection-status">
+            <span class="@(isConnected ? "text-success" : "text-danger")">
+                <i class="fas fa-circle me-2"></i>
+                DB: @(isConnected ? "Connected" : "Not Connected")
+            </span>
+        </div>
+        @*<h2 class="text-center mb-0 bungee-tint-regular">Computer List</h2>*@
+        <h2 class="text-center mb-0" style="font-family: Arial, sans-serif;">Computer List</h2>
+        <div style="width: 150px"></div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table id="multi-filter-select" class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>PC Name</th>
+                        <th>User</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                        <th>PC Name</th>
+                        <th>User</th>
+                        <th>Score</th>
+                    </tr>
+                </tfoot>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                                <td>@Html.DisplayFor(modelItem => item.User)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Score)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/jquery-3.6.0.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.dataTables.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/dataTables.bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/dataTables.responsive.min.js")"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Configuration de base de DataTables
+            var table = $('#multi-filter-select').DataTable({
+                responsive: true,
+                pageLength: 5,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "All"]],
+                autoWidth: false,
+                dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                scrollX: true,
+                language: {
+                    search: "Search:",
+                    lengthMenu: "Show _MENU_ entries",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "Showing 0 to 0 of 0 entries",
+                    infoFiltered: "(filtered from _MAX_ total entries)",
+                    zeroRecords: "No matching records found",
+                    paginate: {
+                        first: "First",
+                        last: "Last",
+                        next: "Next",
+                        previous: "Previous"
+                    }
+                },
+                initComplete: function () {
+                    // Ajout des filtres pour chaque colonne
+                    this.api().columns().every(function () {
+                        var column = this;
+                        var select = $('<select class="form-select form-select-sm"><option value="">All</option></select>')
+                            .appendTo($(column.footer()).empty())
+                            .on('change', function () {
+                                var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                                column
+                                    .search(val ? '^' + val + '$' : '', true, false)
+                                    .draw();
+                            });
+
+                        column.data().unique().sort().each(function (d, j) {
+                            if (d) {
+                                select.append('<option value="' + d + '">' + d + '</option>');
+                            }
+                        });
+                    });
+
+                    // Ajout du bouton Clear Filters
+                    $('.dataTables_filter').append(
+                        $('<button>')
+                            .addClass('btn btn-secondary btn-sm ms-2')
+                            .text('Clear Filters')
+                            .on('click', function () {
+                                table.search('').columns().search('').draw();
+                                $('select.form-select').val('');
+                            })
+                    );
+                }
+            });
+
+            // Gestion du thème sombre
+            function updateTableTheme() {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                $('.dataTable').toggleClass('table-dark', isDark);
+            }
+
+            // Observer pour les changements de thème
+            const observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    if (mutation.attributeName === 'data-theme') {
+                        updateTableTheme();
+                    }
+                });
+            });
+
+            observer.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme']
+            });
+            // Réinitialiser la largeur de la table lors du redimensionnement
+            $(window).on('resize', function () {
+                table.columns.adjust().draw();
+            });
+
+            // Initialisation du thème
+            updateTableTheme();
+        });
+    </script>
+}

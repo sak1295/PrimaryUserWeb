@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Primary User</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    <style>
+        @@font-face {
+            font-family: 'Bungee Tint';
+            src: url('@Url.Content("~/Content/fonts/bungee-tint/BungeeTint-Regular.ttf")') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+    </style>
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="@Url.Content("~/Content/Images/##########.png")" type="image/x-icon">
+    <!-- CSS -->
+    <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet">
+    <link href="@Url.Content("~/Content/dataTables.bootstrap5.min.css")" rel="stylesheet">
+    <link href="@Url.Content("~/Content/buttons.bootstrap5.min.css")" rel="stylesheet">
+    <link href="@Url.Content("~/Content/fontawesome/css/all.min.css")" rel="stylesheet">
+    @Styles.Render("~/Content/css")
+    <link href="@Url.Content("~/Content/fonts/bungee-tint/BungeeTint-Regular.ttf")" rel="stylesheet">
+
+    <!-- jQuery en premier -->
+    <script src="@Url.Content("~/Scripts/jquery-3.6.0.min.js")"></script>
+
+    <!-- DataTables après jQuery -->
+    <script src="@Url.Content("~/Scripts/jquery.dataTables.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/dataTables.bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/dataTables.responsive.min.js")"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="@Url.Content("~/Content/Site.css")" rel="stylesheet">
+
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <script>
+        document.body.classList.add('preload');
+        window.addEventListener('load', () => {
+            document.body.classList.remove('preload');
+        });
+    </script>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light border-bottom box-shadow mb-3">
+            <div class="container">
+                <a href="##########" class="btn btn-danger nav-btn">
+                    <i class="fas fa-home"></i> Home
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse" id="navbarContent">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-white btn btn-danger nav-btn" href="@Url.Action("Index", "Home")">
+                                <i class="fas fa-search"></i> Search
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white btn btn-danger nav-btn" href="@Url.Action("Table", "Home")">
+                                <i class="fas fa-table"></i> Table
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white btn btn-danger nav-btn @(ViewContext.RouteData.Values["Action"].ToString() == "Statistics" ? "active" : "")"
+                               href="@Url.Action("Statistics", "Home")">
+                                <i class="fas fa-chart-line"></i> Statistics
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="toggle-switch">
+                        <label class="switch-label">
+                            <input type="checkbox" class="checkbox" id="themeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-3">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="border-top footer text-muted">
+        <div class="container text-center footer-content">
+            &copy; @DateTime.Now.Year 
+        </div>
+    </footer>
+
+    <!-- Scripts en bas de page -->
+    <script src="@Url.Content("~/Scripts/bootstrap.bundle.min.js")"></script>
+
+    <!-- Theme Toggle Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.getElementById('themeToggle');
+            themeToggle.checked = document.documentElement.getAttribute('data-theme') === 'dark';
+            themeToggle.addEventListener('change', () => {
+                const newTheme = themeToggle.checked ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
